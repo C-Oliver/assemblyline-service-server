@@ -81,8 +81,13 @@ def task_finished(client_info):
     """
     try:
         service_name = client_info['service_name']
+        post_start = time.time()
         response = TASKING_CLIENT.task_finished(request.json, client_info['client_id'],
                                                 service_name, get_metrics_factory(service_name))
+        post_elapsed = time.time() - post_start
+        if post_elapsed > 10.0:
+            LOGGER.warning("Slow task_finished: %.2fs for %s from %s",
+                           post_elapsed, service_name, client_info['client_id'])
         if response:
             return make_api_response(response)
         return make_api_response("", "No result or error provided by service.", 400)
